@@ -1,0 +1,592 @@
+---
+import { ORES, RECIPES, type ForgeRecipe } from '../data/forge';
+
+interface Props {
+  initialRecipe?: ForgeRecipe;
+}
+
+const { initialRecipe = RECIPES[1] } = Astro.props;
+---
+
+<section id="anvil" data-track-sec="anvil-stage" class="bg-black text-white py-10 sm:py-16 px-4 sm:px-8">
+  <div class="mx-auto max-w-7xl space-y-10">
+    <!-- Hero Editorial Slot (PlayStation light-300 display) -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="space-y-3 max-w-2xl">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em]" style="color:var(--ps-link-dark)">
+          <span class="h-2 w-2 rounded-full bg-[#0070D1]"></span>
+          The Forge · Interactive Anvil Simulator
+        </div>
+        <h1 class="ps-display text-4xl sm:text-6xl text-white">
+          Mix Ores. Forge S+ Gear.
+        </h1>
+        <p class="text-base sm:text-lg font-light text-white/70 max-w-xl">
+          Tap any ore crystal below to load the anvil. Hit 20% share to unlock Volcanic, Frost, and Boss traits before spending rare ores in Roblox.
+        </p>
+      </div>
+
+      <!-- Preset Meta Loadouts (Zero dropdowns!) -->
+      <div class="flex flex-wrap items-center gap-2">
+        {RECIPES.slice(0, 4).map((r) => (
+          <button
+            type="button"
+            class="tfr-preset-btn rounded-full border border-white/20 bg-[#181818] px-4 py-2 text-xs font-semibold text-white/90 hover:border-[#0070D1] hover:text-white cursor-pointer transition-colors"
+            data-slug={r.slug}
+          >
+            {r.tier}: {r.name.split(' ').slice(0, 2).join(' ')}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Main Game Stage: Left = Forging Anvil & Result | Right = Visual RPG Ore Pouch -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left 5 cols: The Glowing Anvil Chamber -->
+      <div id="tfr-anvil-card" class="lg:col-span-5 ps-card-dark p-6 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="inline-flex rounded-full bg-[#121314] p-1 border border-white/15">
+            <button type="button" data-cat="Weapon" class="tfr-cat-btn rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer">
+              ⚔ Weapon
+            </button>
+            <button type="button" data-cat="Armor" class="tfr-cat-btn rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer">
+              🛡 Armor
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" id="tfr-sfx-toggle" class="text-xs font-mono text-white/75 hover:text-white cursor-pointer">
+              🔊 SFX: ON
+            </button>
+            <button type="button" id="tfr-clear-btn" class="text-xs font-mono text-white/55 hover:text-white cursor-pointer">
+              Clear Anvil
+            </button>
+          </div>
+        </div>
+
+        <!-- Forged Output Showcase -->
+        <div class="rounded-lg bg-[#121314] border border-white/15 p-5 space-y-4">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <span id="tfr-rarity-pill" class="inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider bg-[#FFCE21] text-black">
+                Mythical
+              </span>
+              <h2 id="tfr-gear-title" class="ps-display text-2xl sm:text-3xl text-white">
+                Greatsword
+              </h2>
+              <p id="tfr-ore-count" class="font-mono text-xs text-white/60">15 Ores Loaded</p>
+            </div>
+            <div class="text-right">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Multiplier</div>
+              <div id="tfr-mult-val" class="font-mono text-3xl sm:text-4xl font-bold" style="color:var(--ps-gold)">
+                4.93×
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Traits Chips -->
+          <div class="space-y-2 pt-2 border-t border-white/10">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Activated Gear Traits</div>
+            <div id="tfr-traits-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Loaded Ore Composition Slots -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-mono text-white/60">
+            <span>ANVIL SLOTS (CLICK − TO REMOVE)</span>
+            <span id="tfr-slot-hint">20% = Trait Unlock</span>
+          </div>
+          <div id="tfr-slots" class="space-y-2"></div>
+        </div>
+
+        <!-- PlayStation Flame Primary Forge CTA + Share + Loot PNG -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            id="tfr-forge-btn"
+            class="ps-pill-flame flex-1 min-w-[160px] h-12 px-5 text-sm cursor-pointer"
+          >
+            🔥 FORGE ON ANVIL
+          </button>
+          <button
+            type="button"
+            id="tfr-export-png"
+            class="ps-pill-blue h-12 px-4 text-xs cursor-pointer"
+          >
+            ↓ Loot Card PNG
+          </button>
+          <button
+            type="button"
+            id="tfr-copy-build"
+            class="rounded-full border border-white/25 bg-[#121314] hover:border-white/50 text-white font-bold h-12 px-4 text-xs cursor-pointer"
+          >
+            Copy Discord
+          </button>
+        </div>
+      </div>
+
+      <!-- Right 7 cols: Visual RPG Ore Crystal Inventory (Zero tables!) -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-medium text-white">Tap Ores to Add to Anvil</h2>
+          <span class="font-mono text-xs text-white/55">16 Verified Ores · Click to +1</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {ORES.map((ore) => (
+            <button
+              type="button"
+              class="tfr-ore-tile group text-left rounded-lg bg-[#181818] border border-white/15 p-3.5 hover:border-[#0070D1] transition-all cursor-pointer relative overflow-hidden"
+              data-ore={ore.slug}
+            >
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <!-- Glowing RPG Crystal SVG -->
+                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <polygon points="14,2 24,9 21,25 7,25 4,9" fill={ore.colorHex} fill-opacity="0.24" stroke={ore.colorHex} stroke-width="1.8" />
+                  <polygon points="14,2 19,11 14,24 9,11" fill={ore.colorHex} fill-opacity="0.55" />
+                </svg>
+                <span class="font-mono text-xs font-bold" style={`color:${ore.colorHex}`}>
+                  {ore.multiplier}×
+                </span>
+              </div>
+              <div class="font-semibold text-sm text-white group-hover:text-[#53B1FF] transition-colors truncate">
+                {ore.name}
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span class="font-mono text-[10px] text-white/50">{ore.rarity}</span>
+                <span class="font-mono text-[10px] text-white/70">{ore.traitTarget !== 'None' ? ore.traitTarget : 'Filler'}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="tfr-data-ores" type="application/json" set:html={JSON.stringify(ORES)} />
+  <script id="tfr-data-recipes" type="application/json" set:html={JSON.stringify(RECIPES)} />
+  <script id="tfr-data-init" type="application/json" set:html={JSON.stringify(initialRecipe)} />
+</section>
+
+<script>
+  import { safeCopyText } from '../lib/checkout-client';
+
+  interface Ore {
+    slug: string; name: string; rarity: string; region: string;
+    multiplier: number; traitTarget: string; traitThresholdPct: number;
+    traitName: string; traitEffect: string; colorHex: string;
+  }
+  interface Recipe {
+    slug: string; name: string; category: 'Weapon' | 'Armor';
+    ingredients: { oreSlug: string; count: number }[];
+  }
+
+  const oEl = document.getElementById('tfr-data-ores');
+  const rEl = document.getElementById('tfr-data-recipes');
+  const initEl = document.getElementById('tfr-data-init');
+
+  if (oEl && rEl && initEl) {
+    const ORES: Ore[] = JSON.parse(oEl.textContent || '[]');
+    const RECIPES: Recipe[] = JSON.parse(rEl.textContent || '[]');
+    const INIT: Recipe = JSON.parse(initEl.textContent || '{}');
+    const oreMap = new Map(ORES.map((o) => [o.slug, o]));
+    const recMap = new Map(RECIPES.map((r) => [r.slug, r]));
+
+    const state = {
+      category: (INIT.category || 'Weapon') as 'Weapon' | 'Armor',
+      counts: new Map<string, number>(),
+    };
+
+    for (const ing of INIT.ingredients || []) {
+      state.counts.set(ing.oreSlug, ing.count);
+    }
+
+    // Hydrate from URL ?mix=magmaite:6,demonite:5&cat=Weapon
+    try {
+      const sp = new URLSearchParams(location.search);
+      const cat = sp.get('cat');
+      if (cat === 'Weapon' || cat === 'Armor') state.category = cat;
+      const mix = sp.get('mix');
+      if (mix) {
+        state.counts.clear();
+        for (const part of mix.split(',')) {
+          const [slug, c] = part.split(':');
+          const n = Math.max(1, Math.min(24, Number(c) || 1));
+          if (oreMap.has(slug)) state.counts.set(slug, n);
+        }
+      }
+    } catch {}
+
+    let tracked = false;
+    function markUsed() {
+      if (tracked) return;
+      tracked = true;
+      try {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'preview', page: location.pathname, meta: `forge_${state.category}` }),
+        }).catch(() => {});
+      } catch {}
+    }
+
+    let sfxEnabled = true;
+    let sharedAudioCtx: AudioContext | null = null;
+    function getAudioCtx(): AudioContext | null {
+      if (!sfxEnabled) return null;
+      try {
+        if (!sharedAudioCtx) {
+          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          if (AudioCtx) sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        return sharedAudioCtx;
+      } catch { return null; }
+    }
+
+    function playTone(freq: number, endFreq: number, dur: number, type: OscillatorType, vol = 0.12, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playOreDrop(rarity: string) {
+      const base: Record<string, number> = { Common: 330, Uncommon: 415, Rare: 523, Epic: 659, Legendary: 784, Mythical: 988, Boss: 1175 };
+      const f = base[rarity] || 440;
+      playTone(f, f * 1.12, 0.14, 'triangle', 0.11);
+      if (rarity === 'Mythical' || rarity === 'Boss' || rarity === 'Legendary') {
+        playTone(f * 1.5, f * 1.52, 0.22, 'sine', 0.07, 0.04);
+      }
+    }
+
+    function playRemove() {
+      playTone(420, 190, 0.1, 'sine', 0.09);
+    }
+
+    function playTabSwitch() {
+      playTone(620, 740, 0.07, 'sine', 0.07);
+    }
+
+    function playPresetLoad() {
+      [523, 659, 784].forEach((f, i) => playTone(f, f, 0.13, 'triangle', 0.08, i * 0.055));
+    }
+
+    function playCopySuccess() {
+      playTone(880, 880, 0.08, 'sine', 0.08, 0);
+      playTone(1318, 1318, 0.14, 'sine', 0.08, 0.07);
+    }
+
+    function playAnvilClang(rarity: string) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      // 1. Heavy hammer impact thud
+      playTone(130, 42, 0.22, 'sine', 0.22, 0);
+      // 2. Metallic anvil ring harmonics
+      playTone(920, 860, 0.42, 'triangle', 0.14, 0);
+      playTone(1480, 1410, 0.35, 'sine', 0.09, 0.01);
+      playTone(2240, 2120, 0.25, 'sine', 0.05, 0.015);
+      // 3. Molten steam hiss (filtered white noise)
+      try {
+        const bufSize = Math.floor(ctx.sampleRate * 0.28);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1800;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.07, ctx.currentTime + 0.04);
+        ng.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+        noise.connect(filter);
+        filter.connect(ng);
+        ng.connect(ctx.destination);
+        noise.start(ctx.currentTime + 0.04);
+      } catch {}
+      // 4. Legendary / Mythical / Boss loot-drop fanfare chord
+      if (rarity === 'Legendary' || rarity === 'Mythical' || rarity === 'Boss') {
+        const chord = rarity === 'Boss' ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+        chord.forEach((f, idx) => playTone(f, f, 0.36, 'triangle', 0.07, 0.12 + idx * 0.05));
+      }
+    }
+
+    function compute() {
+      const items: { ore: Ore; count: number }[] = [];
+      let total = 0;
+      for (const [slug, count] of state.counts.entries()) {
+        const ore = oreMap.get(slug);
+        if (ore && count > 0) {
+          items.push({ ore, count });
+          total += count;
+        }
+      }
+      if (total === 0) {
+        return { items, total: 0, mult: 0, gearClass: state.category === 'Weapon' ? 'Empty Anvil' : 'Empty Mold', rarity: 'Common', activeTraits: [] as { ore: Ore; pct: number }[] };
+      }
+      const mult = Number((items.reduce((s, x) => s + x.ore.multiplier * x.count, 0) / total).toFixed(2));
+      const gearClass =
+        state.category === 'Weapon'
+          ? total <= 6 ? 'Dagger' : total <= 11 ? 'Longsword' : total <= 16 ? 'Greatsword' : 'Colossal Greatsword'
+          : total <= 7 ? 'Helmet' : total <= 12 ? 'Leggings' : total <= 17 ? 'Chestplate' : 'Heavy Titan Plate';
+      const rarity = mult >= 8.5 ? 'Boss' : mult >= 5.4 ? 'Mythical' : mult >= 4.0 ? 'Legendary' : mult >= 3.0 ? 'Epic' : mult >= 2.2 ? 'Rare' : mult >= 1.5 ? 'Uncommon' : 'Common';
+      const activeTraits: { ore: Ore; pct: number }[] = [];
+      for (const x of items) {
+        if (x.ore.traitTarget === 'None') continue;
+        if (x.ore.traitTarget !== 'Both' && x.ore.traitTarget !== state.category) continue;
+        const pct = Math.round((x.count / total) * 100);
+        if (pct >= x.ore.traitThresholdPct) activeTraits.push({ ore: x.ore, pct });
+      }
+      return { items, total, mult, gearClass, rarity, activeTraits };
+    }
+
+    function render() {
+      const res = compute();
+      document.querySelectorAll('.tfr-cat-btn').forEach((btn) => {
+        const active = (btn as HTMLElement).dataset.cat === state.category;
+        (btn as HTMLElement).style.background = active ? 'var(--ps-blue)' : 'transparent';
+        (btn as HTMLElement).style.color = active ? '#FFFFFF' : 'rgba(255,255,255,0.65)';
+      });
+
+      (document.getElementById('tfr-gear-title') as HTMLElement).textContent = res.gearClass;
+      (document.getElementById('tfr-ore-count') as HTMLElement).textContent = `${res.total} Ores Loaded · ${state.category}`;
+      (document.getElementById('tfr-mult-val') as HTMLElement).textContent = `${res.mult.toFixed(2)}×`;
+      const rPill = document.getElementById('tfr-rarity-pill') as HTMLElement;
+      rPill.textContent = res.rarity;
+      rPill.style.background = res.rarity === 'Boss' ? '#DEFF20' : res.rarity === 'Mythical' ? '#FFCE21' : res.rarity === 'Legendary' ? '#D53B00' : '#0070D1';
+      rPill.style.color = res.rarity === 'Boss' || res.rarity === 'Mythical' ? '#000000' : '#FFFFFF';
+
+      const traitsEl = document.getElementById('tfr-traits-list') as HTMLElement;
+      if (res.activeTraits.length === 0) {
+        traitsEl.innerHTML = `<div class="text-xs text-white/50">Add ≥20% of a Legendary/Mythical ${state.category.toLowerCase()} ore to unlock a combat trait.</div>`;
+      } else {
+        traitsEl.innerHTML = res.activeTraits
+          .map(
+            (t) => `
+          <div class="rounded-md bg-[#181818] border border-white/10 px-3 py-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <strong style="color:${t.ore.colorHex}">${t.ore.traitName} (${t.ore.name})</strong>
+              <span class="font-mono text-[10px] text-[#DEFF20]">${t.pct}% ACTIVE</span>
+            </div>
+            <p class="text-white/70 mt-0.5 leading-snug">${t.ore.traitEffect}</p>
+          </div>`
+          )
+          .join('');
+      }
+
+      const slotsEl = document.getElementById('tfr-slots') as HTMLElement;
+      if (res.items.length === 0) {
+        slotsEl.innerHTML = `<div class="rounded-lg border border-dashed border-white/20 p-4 text-center text-xs text-white/50">Tap any ore crystal on the right to drop it onto the anvil.</div>`;
+      } else {
+        slotsEl.innerHTML = res.items
+          .map((x) => {
+            const pct = Math.round((x.count / res.total) * 100);
+            const unlocked = x.ore.traitTarget !== 'None' && (x.ore.traitTarget === 'Both' || x.ore.traitTarget === state.category) && pct >= x.ore.traitThresholdPct;
+            return `
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-[#121314] border border-white/15 px-3 py-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="h-3 w-3 rounded-full shrink-0" style="background:${x.ore.colorHex}"></span>
+                <span class="text-sm font-medium text-white truncate">${x.ore.name}</span>
+                <span class="font-mono text-[11px] ${unlocked ? 'text-[#DEFF20]' : 'text-white/50'}">${pct}%</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-xs shrink-0">
+                <button type="button" data-dec="${x.ore.slug}" class="tfr-dec h-6 w-6 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">−</button>
+                <span class="w-5 text-center font-bold">${x.count}</span>
+                <button type="button" data-inc="${x.ore.slug}" class="tfr-inc h-6 w-6 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">+</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+
+        slotsEl.querySelectorAll('.tfr-dec').forEach((b) => {
+          b.addEventListener('click', () => {
+            const s = (b as HTMLElement).dataset.dec!;
+            const cur = state.counts.get(s) || 0;
+            if (cur <= 1) state.counts.delete(s);
+            else state.counts.set(s, cur - 1);
+            playRemove();
+            render();
+          });
+        });
+        slotsEl.querySelectorAll('.tfr-inc').forEach((b) => {
+          b.addEventListener('click', () => {
+            const s = (b as HTMLElement).dataset.inc!;
+            state.counts.set(s, Math.min(24, (state.counts.get(s) || 0) + 1));
+            playOreDrop(oreMap.get(s)?.rarity || 'Common');
+            render();
+          });
+        });
+      }
+    }
+
+    document.querySelectorAll('.tfr-ore-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const s = (tile as HTMLElement).dataset.ore!;
+        state.counts.set(s, Math.min(24, (state.counts.get(s) || 0) + 1));
+        playOreDrop(oreMap.get(s)?.rarity || 'Common');
+        markUsed();
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tfr-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = ((btn as HTMLElement).dataset.cat || 'Weapon') as 'Weapon' | 'Armor';
+        playTabSwitch();
+        markUsed();
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tfr-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rec = recMap.get((btn as HTMLElement).dataset.slug || '');
+        if (!rec) return;
+        state.category = rec.category;
+        state.counts.clear();
+        for (const ing of rec.ingredients) state.counts.set(ing.oreSlug, ing.count);
+        playPresetLoad();
+        markUsed();
+        render();
+      });
+    });
+
+    document.getElementById('tfr-clear-btn')?.addEventListener('click', () => {
+      state.counts.clear();
+      playRemove();
+      render();
+    });
+
+    const sfxBtn = document.getElementById('tfr-sfx-toggle');
+    sfxBtn?.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.textContent = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+      if (sfxEnabled) playTabSwitch();
+    });
+
+    document.getElementById('tfr-forge-btn')?.addEventListener('click', () => {
+      const res = compute();
+      playAnvilClang(res.rarity);
+      const card = document.getElementById('tfr-anvil-card');
+      if (card) {
+        card.classList.remove('anvil-strike');
+        void card.offsetWidth;
+        card.classList.add('anvil-strike');
+      }
+      markUsed();
+    });
+
+    // 1-Click Export Glowing RPG Loot Card PNG (1200x630) for Discord / X / TikTok
+    document.getElementById('tfr-export-png')?.addEventListener('click', () => {
+      const res = compute();
+      playCopySuccess();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const rarityColor = res.rarity === 'Boss' ? '#DEFF20' : res.rarity === 'Mythical' ? '#FFCE21' : res.rarity === 'Legendary' ? '#D53B00' : '#0070D1';
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Outer luminous console frame
+      ctx.fillStyle = '#121314';
+      ctx.strokeStyle = rarityColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(36, 36, 1128, 558, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top eyebrow & Rarity badge
+      ctx.fillStyle = rarityColor;
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText(`THE FORGE · ${res.rarity.toUpperCase()} ${state.category.toUpperCase()} BUILD`, 76, 98);
+
+      // Big PlayStation-style title
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '300 62px system-ui, -apple-system, sans-serif';
+      ctx.fillText(res.gearClass, 76, 174);
+
+      // Multiplier callout on right
+      ctx.fillStyle = rarityColor;
+      ctx.font = 'bold 78px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${res.mult.toFixed(2)}x`, 1120, 176);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '18px monospace';
+      ctx.fillText(`${res.total} TOTAL ORES`, 1120, 210);
+      ctx.textAlign = 'left';
+
+      // Ore mix chips
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('ANVIL ORE RECIPE:', 76, 260);
+      const mixLine = res.items.map((x) => `${x.count}x ${x.ore.name} (${Math.round((x.count / Math.max(1, res.total)) * 100)}%)`).join('   ·   ');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(mixLine.slice(0, 74), 76, 302);
+
+      // Activated traits
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('ACTIVATED TRAITS:', 76, 366);
+      if (res.activeTraits.length === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = '20px system-ui, sans-serif';
+        ctx.fillText('Add >= 20% Legendary/Mythical ore to unlock combat traits.', 76, 404);
+      } else {
+        res.activeTraits.slice(0, 3).forEach((t, idx) => {
+          const ty = 406 + idx * 42;
+          ctx.fillStyle = t.ore.colorHex || '#53B1FF';
+          ctx.font = 'bold 22px system-ui, sans-serif';
+          ctx.fillText(`★ ${t.ore.traitName} (${t.ore.name} · ${t.pct}%) — `, 76, ty);
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.font = '19px system-ui, sans-serif';
+          ctx.fillText(t.ore.traitEffect.slice(0, 58), 460, ty);
+        });
+      }
+
+      // Footer attribution
+      ctx.fillStyle = '#0070D1';
+      ctx.fillRect(76, 534, 1048, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('THEFORGERECIPES.COM  ·  Interactive Anvil Simulator & Active Roblox Codes', 76, 568);
+
+      const link = document.createElement('a');
+      link.download = `the-forge-${res.gearClass.toLowerCase().replace(/\s+/g, '-')}-${res.mult}x.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    const copyBtn = document.getElementById('tfr-copy-build') as HTMLButtonElement;
+    copyBtn?.addEventListener('click', async () => {
+      const res = compute();
+      const mixStr = res.items.map((x) => `${x.ore.slug}:${x.count}`).join(',');
+      const ingText = res.items.map((x) => `${x.count}× ${x.ore.name}`).join(' + ');
+      const traitsText = res.activeTraits.map((t) => t.ore.traitName).join(', ') || 'None';
+      const url = `${location.origin}/?cat=${state.category}&mix=${mixStr}`;
+      const txt = `[The Forge Build] ${res.rarity} ${res.gearClass} (${res.mult}×) — ${ingText} | Traits: ${traitsText} | Test it: ${url}`;
+      await safeCopyText(txt);
+      playCopySuccess();
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = '✓ Copied!';
+      setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+    });
+
+    render();
+  }
+</script>

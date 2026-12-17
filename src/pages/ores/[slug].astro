@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { ORES, RECIPES, type ForgeOre } from '../../data/forge';
+
+export function getStaticPaths() {
+  return ORES.map((ore) => ({
+    params: { slug: ore.slug },
+    props: { ore },
+  }));
+}
+
+interface Props {
+  ore: ForgeOre;
+}
+
+const { ore } = Astro.props;
+const usedIn = RECIPES.filter((r) => r.ingredients.some((i) => i.oreSlug === ore.slug));
+const peers = ORES.filter((o) => o.slug !== ore.slug).sort((a, b) => Math.abs(a.multiplier - ore.multiplier) - Math.abs(b.multiplier - ore.multiplier)).slice(0, 4);
+const pageTitle = `${ore.name} Ore (${ore.multiplier}x) Guide`;
+const pageDesc = `${ore.name} (${ore.rarity}, ${ore.multiplier}x multiplier) in The Forge Roblox: mined in ${ore.region}. Trait: ${ore.traitName} — ${ore.traitEffect}`;
+
+const min6 = Math.max(1, Math.ceil((6 * (ore.traitThresholdPct < 100 ? ore.traitThresholdPct : 20)) / 100));
+const min12 = Math.max(2, Math.ceil((12 * (ore.traitThresholdPct < 100 ? ore.traitThresholdPct : 20)) / 100));
+const min18 = Math.max(3, Math.ceil((18 * (ore.traitThresholdPct < 100 ? ore.traitThresholdPct : 20)) / 100));
+
+const faqs = [
+  {
+    q: `Where do you mine ${ore.name} in The Forge on Roblox?`,
+    a: `${ore.name} is a ${ore.rarity} ore found in ${ore.region} and requires a ${ore.pickaxeReq} to harvest efficiently.`,
+  },
+  {
+    q: `How many ${ore.name} ores do I need to unlock ${ore.traitName}?`,
+    a: ore.traitThresholdPct < 100
+      ? `You need at least ${ore.traitThresholdPct}% of your total anvil recipe to be ${ore.name} — that means ${min6} ores in a 6-ore Dagger, ${min12} ores in a 12-ore Longsword, or ${min18} ores in an 18-ore Colossal Greatsword.`
+      : `${ore.name} acts as a clean multiplier filler (${ore.multiplier}x) without occupying a primary combat trait slot.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Ores', item: `${SITE.url}/ores/` },
+      { '@type': 'ListItem', position: 3, name: ore.name, item: `${SITE.url}/ores/${ore.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} pageType="ore" jsonLd={jsonLd}>
+  <section class="bg-black text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-5xl space-y-6">
+      <nav aria-label="Breadcrumb" class="font-mono text-xs text-white/55 flex items-center gap-2">
+        <a href="/" class="hover:text-white">Anvil</a><span>/</span>
+        <a href="/ores/" class="hover:text-white">Ores</a><span>/</span>
+        <span class="text-white">{ore.name}</span>
+      </nav>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest" style={`color:${ore.colorHex}`}>{ore.rarity} Ore · {ore.region}</span>
+          <h1 class="ps-display text-4xl sm:text-5xl text-white">{ore.name}</h1>
+        </div>
+        <div class="text-left sm:text-right">
+          <div class="font-mono text-[10px] uppercase text-white/50">Forge Multiplier</div>
+          <div class="font-mono text-4xl font-bold" style={`color:${ore.colorHex}`}>{ore.multiplier}×</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="ps-card-dark p-5 space-y-1">
+          <div class="font-mono text-[10px] uppercase text-white/50">Trait ({ore.traitTarget})</div>
+          <div class="text-base font-semibold text-white">{ore.traitName}</div>
+          <p class="text-xs text-white/70 leading-relaxed">{ore.traitEffect}</p>
+        </div>
+        <div class="ps-card-dark p-5 space-y-1">
+          <div class="font-mono text-[10px] uppercase text-white/50">Unlock Threshold</div>
+          <div class="text-2xl font-mono font-bold text-[#DEFF20]">{ore.traitThresholdPct < 100 ? `≥ ${ore.traitThresholdPct}%` : 'Filler Ore'}</div>
+          <p class="text-xs text-white/70">Minimum ore share on the anvil to activate trait.</p>
+        </div>
+        <div class="ps-card-dark p-5 space-y-1">
+          <div class="font-mono text-[10px] uppercase text-white/50">Pickaxe Requirement</div>
+          <div class="text-base font-semibold text-white">{ore.pickaxeReq}</div>
+          <p class="text-xs text-white/70">Found in {ore.region}.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={`/?mix=${ore.slug}:6#anvil`} class="ps-pill-flame inline-flex items-center px-6 h-12 text-sm">
+          🔥 Test {ore.name} on Anvil →
+        </a>
+        <a href="/#anvil" class="ps-pill-blue inline-flex items-center px-5 h-12 text-xs">
+          Open Full Anvil Simulator
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white text-black py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-5xl space-y-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="ps-card-light p-6 space-y-3">
+          <h2 class="ps-display text-2xl text-black">Exact Counts to Unlock {ore.traitName}</h2>
+          <p class="text-sm text-black/70 leading-relaxed">
+            In The Forge on Roblox, mixing {ore.name} ({ore.multiplier}× multiplier) into a weapon or armor piece requires meeting its {ore.traitThresholdPct < 100 ? `${ore.traitThresholdPct}%` : 'filler'} recipe share. Load these exact minimums onto the anvil:
+          </p>
+          <ul class="space-y-2 text-sm text-black/80 list-disc pl-5">
+            <li><strong>6-Ore Dagger / Helmet:</strong> Load at least <strong>{min6}× {ore.name}</strong> ({Math.round((min6 / 6) * 100)}% share) paired with 2 high-multiplier trait ores.</li>
+            <li><strong>12-Ore Longsword / Leggings:</strong> Load at least <strong>{min12}× {ore.name}</strong> ({Math.round((min12 / 12) * 100)}% share) so {ore.traitName} stays locked in.</li>
+            <li><strong>18-Ore Colossal Blade / Heavy Plate:</strong> Load <strong>{min18}× to 6× {ore.name}</strong> to protect your {ore.multiplier}× weighted multiplier.</li>
+          </ul>
+        </div>
+
+        <div class="ps-card-light p-6 space-y-3">
+          <h2 class="ps-display text-2xl text-black">Farming &amp; Pairing Strategy</h2>
+          <p class="text-sm text-black/70 leading-relaxed">
+            {ore.name} spawns in <strong>{ore.region}</strong> and requires a <strong>{ore.pickaxeReq}</strong>. Before farming rare {ore.rarity} nodes, claim free Race Rerolls and Mastery Scrolls using active codes like <code>IMOUTOFCODEIDEAS</code> or <code>DUNGEONSHOTFIX</code> on our <a href="/codes/" class="underline font-semibold" style="color:var(--ps-blue)">Codes page</a>.
+          </p>
+          <p class="text-sm text-black/70 leading-relaxed">
+            Never dilute {ore.name} with Common Iron (1.1×) or Gold (1.5×) in endgame recipes — every low-tier filler ore directly drags down the weighted average multiplier of your forged gear.
+          </p>
+        </div>
+      </div>
+
+      <!-- Same-Tier Ore Comparison Table -->
+      <div class="space-y-3">
+        <h2 class="ps-display text-2xl text-black">{ore.name} vs Closest Multiplier Ores</h2>
+        <div class="ps-card-light overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-black/10 font-mono text-[11px] uppercase text-black/55">
+                <th class="px-4 py-3">Ore</th>
+                <th class="px-4 py-3">Rarity</th>
+                <th class="px-4 py-3">Multiplier</th>
+                <th class="px-4 py-3">Target</th>
+                <th class="px-4 py-3">Trait</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/10">
+              <tr class="bg-blue-50/70 font-semibold">
+                <td class="px-4 py-3">{ore.name} (Current)</td>
+                <td class="px-4 py-3 font-mono">{ore.rarity}</td>
+                <td class="px-4 py-3 font-mono">{ore.multiplier}×</td>
+                <td class="px-4 py-3">{ore.traitTarget}</td>
+                <td class="px-4 py-3 text-xs">{ore.traitName}</td>
+              </tr>
+              {peers.map((p) => (
+                <tr>
+                  <td class="px-4 py-3 font-semibold"><a href={`/ores/${p.slug}/`} class="hover:underline" style="color:var(--ps-blue)">{p.name}</a></td>
+                  <td class="px-4 py-3 font-mono">{p.rarity}</td>
+                  <td class="px-4 py-3 font-mono">{p.multiplier}×</td>
+                  <td class="px-4 py-3">{p.traitTarget}</td>
+                  <td class="px-4 py-3 text-xs">{p.traitName}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {usedIn.length > 0 && (
+        <div class="space-y-4">
+          <h2 class="ps-display text-3xl text-black">Best Recipes Using {ore.name}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {usedIn.map((r) => (
+              <a href={`/recipes/${r.slug}/`} class="ps-card-light p-5 hover:border-[#0070D1] transition-colors space-y-1.5">
+                <div class="font-mono text-xs font-bold" style="color:var(--ps-blue)">{r.tier} · {r.gearClass}</div>
+                <div class="text-lg font-medium text-black">{r.name}</div>
+                <p class="text-xs text-black/65">{r.playstyle}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-black">{ore.name} FAQ</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {faqs.map((f) => (
+            <div class="ps-card-light p-5 space-y-1.5">
+              <h3 class="font-semibold text-sm text-black">{f.q}</h3>
+              <p class="text-xs sm:text-sm text-black/70 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

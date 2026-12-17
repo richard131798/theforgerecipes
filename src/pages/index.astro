@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AnvilForgeStage from '../components/AnvilForgeStage.astro';
+import { SITE } from '../config/site';
+import { ACTIVE_CODES, RECIPES, ORE_MAP, simulateForge } from '../data/forge';
+
+const faqs = [
+  {
+    q: 'How do ore multipliers work in The Forge on Roblox?',
+    a: 'Your final weapon or armor multiplier is the weighted average of every ore dropped onto the anvil. Mixing high-multiplier Boss or Mythical ores (like Gargantuan 25x or Darkryte 6.3x) with lower-tier filler lowers the final multiplier.',
+  },
+  {
+    q: 'How do I unlock Magmaite, Fireite, or Darkryte traits on my gear?',
+    a: 'Trait-granting ores typically need to make up at least 20% of your total ore count (15% for Boss ores like Gargantuan, Yeti Heart, and Golem Heart) and match the gear category (Weapon vs Armor).',
+  },
+  {
+    q: 'How does ore quantity decide Weapon or Armor class?',
+    a: 'Smaller ore counts forge compact gear (3–6 ores = Dagger, 3–7 = Helmet), mid counts forge Longswords/Leggings, and heavy counts (12–24 ores) forge Greatswords, Colossal Blades, and Heavy Titan Chestplates.',
+  },
+  {
+    q: 'How do I redeem active codes in The Forge?',
+    a: 'Open The Forge on Roblox, tap the Menu or Mailbox icon in the top corner, open the Codes box, paste a working code like IMOUTOFCODEIDEAS or DUNGEONSHOTFIX, and press Redeem.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TheForgeRecipes — Interactive Anvil & Recipe Simulator',
+    url: SITE.url,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="The Forge Recipes — Interactive Anvil & Codes"
+  description="Mix ores on our interactive anvil simulator for The Forge (Roblox). Best S+ weapon & armor recipes, 16 ore multipliers, 20% trait unlocks, and active codes."
+  pageType="home"
+  jsonLd={jsonLd}
+>
+  <!-- CHAPTER 1 (Pitch Black #000000): Interactive Anvil Stage -->
+  <AnvilForgeStage />
+
+  <!-- CHAPTER 2 (PlayStation Blue #0070D1): Active Working Codes Banner -->
+  <section data-track-sec="active-codes" class="bg-[#0070D1] text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="font-mono text-xs uppercase tracking-[0.18em] text-white/80">Verified December 2026</div>
+          <h2 class="ps-display text-3xl sm:text-5xl text-white">Working Roblox Codes</h2>
+        </div>
+        <a href="/codes/" class="inline-flex items-center justify-center rounded-full bg-white text-[#0070D1] font-bold text-sm px-6 h-11 hover:bg-white/90 transition-colors self-start sm:self-auto">
+          All Codes &amp; Redeem Guide →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {ACTIVE_CODES.map((c) => (
+          <div class="rounded-lg bg-black/20 border border-white/25 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-lg font-bold tracking-wide text-white">{c.code}</span>
+                <span class="rounded-full bg-[#DEFF20] text-black font-mono text-[10px] font-bold px-2.5 py-0.5 uppercase">
+                  {c.status}
+                </span>
+              </div>
+              <p class="text-sm text-white/85">{c.reward}</p>
+            </div>
+            <button
+              type="button"
+              data-code={c.code}
+              class="tfr-copy-code rounded-full bg-white text-black font-bold text-xs h-10 px-4 hover:bg-white/90 cursor-pointer transition-colors"
+            >
+              Copy Code
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3 (Pure White #FFFFFF): Curated Meta Forging Recipes Showcase -->
+  <section data-track-sec="meta-recipes" class="bg-white text-black py-16 sm:py-20 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <div class="font-mono text-xs uppercase tracking-[0.18em]" style="color:var(--ps-blue)">Meta Loadouts</div>
+          <h2 class="ps-display text-3xl sm:text-5xl text-black">Best Weapon &amp; Armor Recipes</h2>
+          <p class="text-base text-black/60 font-light">
+            Tested ore ratios that clear every 20% trait threshold without wasting rare Boss drops. Click any build to load it directly onto the anvil.
+          </p>
+        </div>
+        <a href="/recipes/" class="ps-pill-blue px-6 h-11 inline-flex items-center text-sm self-start sm:self-auto">
+          Browse All {RECIPES.length} Builds
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {RECIPES.slice(0, 6).map((r) => {
+          const sim = simulateForge(r.ingredients, r.category);
+          return (
+            <a href={`/recipes/${r.slug}/`} class="ps-card-light p-6 flex flex-col justify-between gap-5 hover:border-[#0070D1] transition-colors group">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-full px-3 py-0.5 font-mono text-[11px] font-bold text-white" style={r.tier === 'S+ Meta' ? 'background:#D53B00' : 'background:#0070D1'}>
+                    {r.tier}
+                  </span>
+                  <span class="font-mono text-lg font-bold text-black">{sim.multiplier}×</span>
+                </div>
+                <h3 class="text-xl font-medium text-black group-hover:text-[#0070D1] transition-colors">{r.name}</h3>
+                <p class="text-sm text-black/65 leading-relaxed">{r.playstyle}</p>
+
+                <!-- Ingredient Chips -->
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {r.ingredients.map((ing) => {
+                    const ore = ORE_MAP.get(ing.oreSlug);
+                    return (
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-black/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-black">
+                        <span class="h-2 w-2 rounded-full" style={`background:${ore?.colorHex || '#0070D1'}`}></span>
+                        {ing.count}× {ore?.name || ing.oreSlug}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-black/10 flex items-center justify-between text-xs font-semibold" style="color:var(--ps-blue)">
+                <span>{r.category} · {r.gearClass}</span>
+                <span>Open on Anvil →</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4 (Deep Console Black #121314): Quick Forging Rules & FAQ -->
+  <section data-track-sec="faq" class="bg-[#121314] text-white py-16 px-4 sm:px-8 border-t border-white/10">
+    <div class="mx-auto max-w-7xl space-y-8">
+      <h2 class="ps-display text-3xl sm:text-4xl text-white">Forging Mechanics FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {faqs.map((f) => (
+          <div class="ps-card-dark p-6 space-y-2">
+            <h3 class="text-lg font-medium text-white">{f.q}</h3>
+            <p class="text-sm text-white/70 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { safeCopyText } from '../lib/checkout-client';
+    document.querySelectorAll('.tfr-copy-code').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = (btn as HTMLElement).dataset.code || '';
+        await safeCopyText(code);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    });
+  </script>
+</BaseLayout>

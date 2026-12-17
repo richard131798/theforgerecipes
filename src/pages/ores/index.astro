@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ORES } from '../../data/forge';
+---
+
+<BaseLayout
+  title="All 16 The Forge Ores, Multipliers & Traits"
+  description="Complete ore multiplier and trait guide for The Forge (Roblox): Gargantuan, Darkryte, Demonite, Magmaite, Fireite, Iceite, Rivalite, and Obsidian."
+  pageType="directory"
+>
+  <section class="bg-black text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl space-y-4">
+      <div class="font-mono text-xs uppercase tracking-[0.18em]" style="color:var(--ps-link-dark)">Ore Codex</div>
+      <h1 class="ps-display text-4xl sm:text-5xl text-white">All 16 Ores &amp; Multipliers</h1>
+      <p class="text-base text-white/70 font-light max-w-2xl">
+        Click any ore crystal to check its exact mining region, pickaxe requirement, trait threshold, and best crafting recipes.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-[#121314] text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {ORES.map((o) => (
+        <a href={`/ores/${o.slug}/`} class="ps-card-dark p-5 flex flex-col justify-between gap-4 hover:border-[#0070D1] transition-colors">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold uppercase" style={`color:${o.colorHex}`}>{o.rarity}</span>
+              <span class="font-mono text-lg font-bold text-white">{o.multiplier}×</span>
+            </div>
+            <h2 class="text-xl font-medium text-white">{o.name}</h2>
+            <p class="text-xs text-white/65 leading-relaxed">{o.traitEffect}</p>
+          </div>
+          <div class="pt-3 border-t border-white/10 font-mono text-[11px] flex justify-between text-white/60">
+            <span>{o.region}</span>
+            <span style="color:var(--ps-link-dark)">Details →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

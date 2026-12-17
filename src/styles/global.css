@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@source "../../node_modules/@mf/core/src/admin";
+@source "../../node_modules/@mf/core/src/legal";
+
+/* PlayStation DESIGN.md three-surface chapter tokens */
+@layer base {
+  :root,
+  html[data-theme="dark"] {
+    --ps-blue: #0070D1;
+    --ps-blue-pressed: #0064B7;
+    --ps-blue-dark: #004D8D;
+    --ps-link-dark: #53B1FF;
+    --ps-flame: #D53B00;
+    --ps-flame-pressed: #AA2F00;
+    --ps-gold: #FFCE21;
+    --ps-acid: #DEFF20;
+    --ps-crimson: #C81B3A;
+
+    --canvas-dark: #000000;
+    --surface-dark: #121314;
+    --card-dark: #181818;
+    --hairline-dark: rgba(229, 229, 229, 0.2);
+    --ink-dark: #FFFFFF;
+    --mute-dark: rgba(255, 255, 255, 0.7);
+
+    --canvas-light: #FFFFFF;
+    --surface-light: #F5F7FA;
+    --hairline-light: #E5E7EB;
+    --ink-light: #000000;
+    --mute-light: rgba(0, 0, 0, 0.62);
+
+    --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html[data-theme="light"] {
+    --canvas-dark: #121314;
+    --surface-dark: #181818;
+    --card-dark: #1F2024;
+  }
+
+  html {
+    background: var(--canvas-dark);
+    color: var(--ink-dark);
+    font-family: var(--font-display);
+    scroll-behavior: smooth;
+  }
+}
+
+.ps-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+}
+
+.ps-pill-blue {
+  background: var(--ps-blue);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.ps-pill-blue:hover {
+  background: var(--ps-blue-pressed);
+}
+
+.ps-pill-blue:active {
+  transform: scale(0.97);
+}
+
+.ps-pill-flame {
+  background: var(--ps-flame);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition: background-color 140ms ease, transform 140ms ease, box-shadow 180ms ease;
+}
+
+.ps-pill-flame:hover {
+  background: var(--ps-flame-pressed);
+}
+
+.ps-pill-flame:active {
+  transform: scale(0.96);
+}
+
+.ps-card-dark {
+  background: var(--card-dark);
+  border: 1px solid var(--hairline-dark);
+  border-radius: 8px;
+}
+
+.ps-card-light {
+  background: var(--surface-light);
+  border: 1px solid var(--hairline-light);
+  border-radius: 8px;
+}
+
+@keyframes anvilFlash {
+  0% { box-shadow: 0 0 0 0 rgba(213, 59, 0, 0.85); }
+  45% { box-shadow: 0 0 42px 8px rgba(255, 206, 33, 0.55); }
+  100% { box-shadow: 0 0 0 0 rgba(213, 59, 0, 0); }
+}
+
+.anvil-strike {
+  animation: anvilFlash 550ms ease-out;
+}

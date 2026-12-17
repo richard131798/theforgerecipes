@@ -1,0 +1,17 @@
+# TheForgeRecipes — The Forge Roblox Recipes, Anvil Simulator & Codes
+
+> Interactive anvil forging simulator, S+ Tier weapon & armor recipes, 16 verified ore multipliers and trait thresholds, and working Roblox codes for The Forge.
+
+## Active Codes (Verified Dec 2026)
+- `IMOUTOFCODEIDEAS` — 15× Race Rerolls + 1,000× Twilight Shards
+- `DUNGEONSHOTFIX` — Free Rerolls + Golem Snacks & Mastery Scrolls
+- `34BBH65F` — Free Rerolls & Mastery Scrolls
+
+## Primary URLs
+- Interactive Anvil Stage: https://theforgerecipes.com/
+- Meta Forging Recipes: https://theforgerecipes.com/recipes/
+- All 16 Ore Multipliers & Traits: https://theforgerecipes.com/ores/
+- Working Codes: https://theforgerecipes.com/codes/
+
+## Read-Only MCP Endpoint
+- POST https://theforgerecipes.com/mcp (`simulate_forge_recipe`, `list_meta_recipes`)

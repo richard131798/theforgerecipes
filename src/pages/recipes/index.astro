@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { RECIPES, ORE_MAP, simulateForge } from '../../data/forge';
+---
+
+<BaseLayout
+  title="Best The Forge Recipes (Weapons & Armor)"
+  description="All S+ Meta, S Tier, A Tier, and starter weapon & armor forging recipes for The Forge on Roblox with exact ore counts and activated traits."
+  pageType="directory"
+>
+  <section class="bg-black text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl space-y-4">
+      <div class="font-mono text-xs uppercase tracking-[0.18em]" style="color:var(--ps-link-dark)">Curated Loadouts</div>
+      <h1 class="ps-display text-4xl sm:text-5xl text-white">The Forge Meta Recipes</h1>
+      <p class="text-base text-white/70 font-light max-w-2xl">
+        Every recipe below is tuned to clear 15%–20% trait activation thresholds while maximizing weighted ore multipliers.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white text-black py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {RECIPES.map((r) => {
+        const sim = simulateForge(r.ingredients, r.category);
+        return (
+          <a href={`/recipes/${r.slug}/`} class="ps-card-light p-6 flex flex-col justify-between gap-4 hover:border-[#0070D1] transition-colors">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full px-3 py-0.5 font-mono text-[11px] font-bold text-white" style={r.tier === 'S+ Meta' ? 'background:#D53B00' : 'background:#0070D1'}>
+                  {r.tier}
+                </span>
+                <span class="font-mono text-lg font-bold">{sim.multiplier}×</span>
+              </div>
+              <h2 class="text-xl font-medium text-black">{r.name}</h2>
+              <p class="text-sm text-black/65">{r.playstyle}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {r.ingredients.map((ing) => {
+                  const ore = ORE_MAP.get(ing.oreSlug);
+                  return (
+                    <span class="rounded-full bg-white border border-black/10 px-2.5 py-1 font-mono text-[11px] font-semibold">
+                      {ing.count}× {ore?.name || ing.oreSlug}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-black/10 text-xs font-semibold flex justify-between" style="color:var(--ps-blue)">
+              <span>{r.category} · {r.gearClass}</span>
+              <span>Load on Anvil →</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

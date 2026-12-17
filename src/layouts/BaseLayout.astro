@@ -1,0 +1,204 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import SiteTelemetry from '@mf/core/telemetry/SiteTelemetry.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  pageType?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = SITE.description,
+  canonical,
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  pageType = 'page',
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.name) || title.length > 36 ? title : `${title} | ${SITE.name}`;
+const rawDesc = String(description || SITE.description || '').replace(/\s+/g, ' ').trim();
+const safeDescription = rawDesc.length > 158 ? rawDesc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : rawDesc;
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en" data-page-type={pageType}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style is:inline>
+      html.is-embed header, html.is-embed footer, html.is-embed .embed-hide { display: none !important; }
+    </style>
+    <script is:inline>
+      try {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var qt = sp.get('theme');
+        var saved = qt === 'light' || qt === 'dark' ? qt : (localStorage.getItem('tfr_theme') || 'dark');
+        document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={SITE.googleFontsUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            a: 'blog:writeas', b: 'backlink:dir', c: 'blog:github_gist', d: 'blog:devto', f: 'social:facebook', g: 'social:gumroad', p: 'social:pinterest', r: 'blog:telegraph', ss: 'blog:substack', x: 'social:x',
+            reddit: 'social:reddit', discord: 'social:discord', youtube: 'video:youtube', tiktok: 'video:tiktok',
+          };
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('_sid') || '';
+            if (!sid || sid.length < 6) {
+              sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+              sessionStorage.setItem('_sid', sid);
+            }
+          } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
+          window.__sid = sid;
+          var lp = location.pathname;
+          try {
+            var storedLp = sessionStorage.getItem('_lp') || '';
+            if (!storedLp) sessionStorage.setItem('_lp', lp.slice(0, 100));
+            else lp = storedLp;
+          } catch (e) {}
+          window.__lp = lp;
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var attr = '';
+          if (rawRefParam) {
+            var m = rawRefParam.match(/^([a-z]{1,2})(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+            var baseKey = REF_MAP[rawRefParam] ? rawRefParam : (m ? m[1] : rawRefParam);
+            var postTag = !REF_MAP[rawRefParam] && m && m[2] ? ('#' + m[2]) : '';
+            attr = (REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20))) + postTag + '|lp:' + lp;
+            try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('_ref_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('_ref') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('_ref') || ''; } catch (e) {} }
+          }
+          window.__ref = attr;
+          var qa = u.searchParams.get('qa');
+          if (qa === '1' || qa === '0') {
+            try { if (qa === '1') localStorage.setItem('_adm', '1'); else localStorage.removeItem('_adm'); } catch (e) {}
+            u.searchParams.delete('qa');
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+          }
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('_adm') === '1'; } catch (e) {}
+          window.__isAdm = isAdm;
+          var patchGo = function (ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+            } catch (e) {}
+          };
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (t) { document.addEventListener(t, patchGo, true); });
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1 && isAdm) {
+                  return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col antialiased bg-black text-white">
+    <!-- Quiet PlayStation-Style Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white text-black border-b border-black/10">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:var(--ps-blue)">
+            TF
+          </span>
+          <span class="text-base sm:text-lg font-medium tracking-tight truncate">
+            TheForge<span class="font-light text-black/60">Recipes</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-4 sm:gap-7 text-sm font-medium text-black/75">
+          <a href="/" class="hover:text-black">Anvil</a>
+          <a href="/recipes/" class="hover:text-black">Recipes</a>
+          <a href="/ores/" class="hidden sm:inline hover:text-black">Ores</a>
+          <a href="/about/" class="hidden md:inline hover:text-black">Guide</a>
+          <a href="/codes/" class="ps-pill-blue px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
+            Active Codes
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- PlayStation Deep Footer -->
+    <footer class="bg-[#004D8D] text-white py-12 px-4 sm:px-8">
+      <div class="mx-auto max-w-7xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-lg">
+          <div class="text-lg font-light tracking-tight">TheForgeRecipes</div>
+          <p class="text-xs text-white/75 leading-relaxed">
+            Fan-made forging simulator, ore multiplier database, and active code tracker for The Forge on Roblox. Not affiliated with Roblox Corporation or the game developers.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-white/85">
+          <a href="/" class="hover:text-white">Anvil Simulator</a>
+          <a href="/recipes/" class="hover:text-white">Meta Recipes</a>
+          <a href="/ores/" class="hover:text-white">Ore Multipliers</a>
+          <a href="/codes/" class="hover:text-white">Working Codes</a>
+          <a href="/about/" class="hover:text-white">Methodology</a>
+          <a href="/privacy/" class="hover:text-white">Privacy</a>
+          <a href="/terms/" class="hover:text-white">Terms</a>
+        </div>
+      </div>
+    </footer>
+
+    <SiteTelemetry site={SITE} />
+  </body>
+</html>

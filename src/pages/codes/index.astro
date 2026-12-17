@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { ACTIVE_CODES } from '../../data/forge';
+
+const EXPIRED_CODES = [
+  { code: 'FORGEBETA', reward: 'Beta Launch Rerolls', expiredNote: 'Retired after World 3 Frost Peak patch' },
+  { code: 'LAUNCHDAY', reward: '5× Starter Rerolls', expiredNote: 'Replaced by IMOUTOFCODEIDEAS' },
+  { code: 'SORRYFORLAG', reward: 'Compensation Mastery Scroll', expiredNote: 'Expired after server hotfix window' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why is my The Forge Roblox code saying Invalid or Expired?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Codes in The Forge are case-sensitive and expire quickly after major dungeon patches. Copy the exact uppercase code (zero trailing spaces) or rejoin a fresh Roblox server.' },
+    },
+    {
+      '@type': 'Question',
+      name: 'When do new The Forge codes drop?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Developers release new codes on milestone like counts, weekend dungeon hotfixes, and seasonal World updates.' },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="The Forge Roblox Codes (Dec 2026)"
+  description="Working Roblox codes for The Forge (Verified Dec 17, 2026): IMOUTOFCODEIDEAS, DUNGEONSHOTFIX, and 34BBH65F for free Race Rerolls and Mastery Scrolls."
+  pageType="codes"
+  jsonLd={jsonLd}
+>
+  <section class="bg-[#0070D1] text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-5xl space-y-8">
+      <div class="space-y-2">
+        <div class="font-mono text-xs uppercase tracking-[0.18em] text-white/85">Codes Last Tested in Roblox: December 17, 2026</div>
+        <h1 class="ps-display text-4xl sm:text-5xl text-white">The Forge Roblox Codes</h1>
+        <p class="text-base text-white/85 font-light max-w-2xl">
+          Copy active codes below for free Race Rerolls, Mastery Scrolls, Golem Snacks, and Twilight Shards. We test and archive expired codes so you never waste time typing dead strings.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        {ACTIVE_CODES.map((c) => (
+          <div class="rounded-lg bg-black/25 border border-white/25 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xl font-bold text-white">{c.code}</span>
+                <span class="rounded-full bg-[#DEFF20] text-black font-mono text-[10px] font-bold px-2.5 py-0.5 uppercase">{c.status}</span>
+              </div>
+              <p class="text-sm text-white/85">{c.reward}</p>
+            </div>
+            <button
+              type="button"
+              data-code={c.code}
+              class="tfr-copy-code rounded-full bg-white text-black font-bold text-xs h-11 px-6 hover:bg-white/90 cursor-pointer shrink-0"
+            >
+              Copy Code
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white text-black py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-5xl space-y-10">
+      <div class="space-y-5">
+        <h2 class="ps-display text-3xl text-black">How to Redeem Codes in The Forge</h2>
+        <ol class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <li class="ps-card-light p-5 space-y-1.5">
+            <div class="font-mono text-xs font-bold" style="color:var(--ps-blue)">STEP 01</div>
+            <div class="font-semibold text-black">Open Menu / Mailbox</div>
+            <p class="text-black/65">Launch The Forge on Roblox and click the Hamburger Menu or Mailbox icon in the top corner.</p>
+          </li>
+          <li class="ps-card-light p-5 space-y-1.5">
+            <div class="font-mono text-xs font-bold" style="color:var(--ps-blue)">STEP 02</div>
+            <div class="font-semibold text-black">Paste Exact Uppercase Code</div>
+            <p class="text-black/65">Click the Codes input box and paste the exact uppercase code with no trailing spaces.</p>
+          </li>
+          <li class="ps-card-light p-5 space-y-1.5">
+            <div class="font-mono text-xs font-bold" style="color:var(--ps-blue)">STEP 03</div>
+            <div class="font-semibold text-black">Claim &amp; Forge Gear</div>
+            <p class="text-black/65">Hit Redeem to receive your Rerolls &amp; Scrolls, then test your next ore mix on our Anvil Simulator.</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Expired Codes Archive (E-E-A-T Freshness & Trust Signal) -->
+      <div class="space-y-3">
+        <h2 class="ps-display text-2xl text-black">Expired Codes Archive (Do Not Use)</h2>
+        <p class="text-sm text-black/65">
+          We move retired codes here as soon as they stop redeeming in live Roblox servers so you can verify why an older video code failed.
+        </p>
+        <div class="ps-card-light overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-black/10 font-mono text-[11px] uppercase text-black/55">
+                <th class="px-4 py-2.5">Expired Code</th>
+                <th class="px-4 py-2.5">Former Reward</th>
+                <th class="px-4 py-2.5">Status Note</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/10 text-black/65">
+              {EXPIRED_CODES.map((e) => (
+                <tr>
+                  <td class="px-4 py-2.5 font-mono line-through">{e.code}</td>
+                  <td class="px-4 py-2.5">{e.reward}</td>
+                  <td class="px-4 py-2.5 text-xs">{e.expiredNote}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Code Troubleshooting & Drop Schedule -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="ps-card-light p-5 space-y-2 text-sm text-black/70">
+          <h2 class="text-lg font-semibold text-black">Why Did My Code Say Invalid?</h2>
+          <ul class="space-y-1.5 list-disc pl-5">
+            <li>Codes in The Forge are strictly <strong>case-sensitive</strong> — always paste exact uppercase letters with no leading or trailing space.</li>
+            <li>Older Roblox servers sometimes lag behind hotfix patches. Leave and rejoin a fresh server if a newly dropped code fails.</li>
+            <li>Each code can only be redeemed once per Roblox account.</li>
+          </ul>
+        </div>
+        <div class="ps-card-light p-5 space-y-2 text-sm text-black/70">
+          <h2 class="text-lg font-semibold text-black">How to Spend Free Rerolls &amp; Shards</h2>
+          <p>Save your 15× Race Rerolls from <code>IMOUTOFCODEIDEAS</code> until you reach World 2 or Volcanic Rim, where mining speed and luck bonuses dramatically accelerate Legendary and Mythical ore drops for <a href="/recipes/" class="underline font-semibold" style="color:var(--ps-blue)">S+ Meta Recipes</a> and <a href="/ores/" class="underline font-semibold" style="color:var(--ps-blue)">Boss Ore farming</a>.</p>
+        </div>
+      </div>
+
+      <a href="/#anvil" class="ps-pill-flame inline-flex items-center px-6 h-12 text-sm">
+        🔥 Back to Interactive Anvil →
+      </a>
+    </div>
+  </section>
+
+  <script>
+    import { safeCopyText } from '../../lib/checkout-client';
+    document.querySelectorAll('.tfr-copy-code').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = (btn as HTMLElement).dataset.code || '';
+        await safeCopyText(code);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    });
+  </script>
+</BaseLayout>

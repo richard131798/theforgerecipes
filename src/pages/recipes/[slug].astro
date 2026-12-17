@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AnvilForgeStage from '../../components/AnvilForgeStage.astro';
+import { SITE } from '../../config/site';
+import { RECIPES, ORE_MAP, simulateForge, type ForgeRecipe } from '../../data/forge';
+
+export function getStaticPaths() {
+  return RECIPES.map((recipe) => ({
+    params: { slug: recipe.slug },
+    props: { recipe },
+  }));
+}
+
+interface Props {
+  recipe: ForgeRecipe;
+}
+
+const { recipe } = Astro.props;
+const sim = simulateForge(recipe.ingredients, recipe.category);
+const related = RECIPES.filter((r) => r.slug !== recipe.slug).slice(0, 3);
+const pageTitle = recipe.name.length <= 36 ? recipe.name : `${recipe.name.slice(0, 34)} Build`;
+const pageDesc = `${recipe.name} (${recipe.tier}, ${sim.multiplier}x ${recipe.gearClass}): ${recipe.whyItWorks}`;
+
+const faqs = [
+  {
+    q: `What multiplier does ${recipe.name} reach in The Forge?`,
+    a: `Using the exact ${sim.totalOres}-ore recipe shown above, ${recipe.name} achieves a ${sim.multiplier}x weighted multiplier as a ${sim.rarityLabel}-tier ${recipe.gearClass}.`,
+  },
+  {
+    q: `Can I substitute cheaper ores in ${recipe.name}?`,
+    a: `You can swap filler slots if you keep every primary trait ore at or above its 20% anvil share (15% for Boss drops). Dropping below the threshold disables the combat trait.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Recipes', item: `${SITE.url}/recipes/` },
+      { '@type': 'ListItem', position: 3, name: recipe.name, item: `${SITE.url}/recipes/${recipe.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} pageType="recipe" jsonLd={jsonLd}>
+  <AnvilForgeStage initialRecipe={recipe} />
+
+  <section class="bg-white text-black py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-5xl space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <span class="rounded-full px-3 py-1 font-mono text-xs font-bold text-white" style="background:#D53B00">
+            {recipe.tier} · {sim.multiplier}× {recipe.gearClass} · {sim.totalOres} Ores
+          </span>
+          <h2 class="ps-display text-3xl sm:text-4xl text-black pt-2">Why {recipe.name} Works</h2>
+          <p class="text-base text-black/70 leading-relaxed">{recipe.whyItWorks}</p>
+        </div>
+        <a href="/#anvil" class="ps-pill-blue px-6 h-11 inline-flex items-center text-xs shrink-0">
+          Customize in Full Anvil →
+        </a>
+      </div>
+
+      <!-- Structured Ore Breakdown Table (Clean PlayStation Light Card) -->
+      <div class="ps-card-light overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-black/10 font-mono text-[11px] uppercase text-black/55">
+              <th class="px-4 py-3">Ore</th>
+              <th class="px-4 py-3">Count</th>
+              <th class="px-4 py-3">Anvil Share</th>
+              <th class="px-4 py-3">Multiplier</th>
+              <th class="px-4 py-3">Trait Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/10">
+            {recipe.ingredients.map((ing) => {
+              const ore = ORE_MAP.get(ing.oreSlug);
+              const pct = Math.round((ing.count / sim.totalOres) * 100);
+              const active = ore && ore.traitTarget !== 'None' && (ore.traitTarget === 'Both' || ore.traitTarget === recipe.category) && pct >= ore.traitThresholdPct;
+              return (
+                <tr>
+                  <td class="px-4 py-3 font-semibold">
+                    <a href={`/ores/${ing.oreSlug}/`} class="hover:underline" style="color:var(--ps-blue)">{ore?.name || ing.oreSlug}</a>
+                  </td>
+                  <td class="px-4 py-3 font-mono font-bold">{ing.count}×</td>
+                  <td class="px-4 py-3 font-mono">{pct}%</td>
+                  <td class="px-4 py-3 font-mono">{ore?.multiplier}×</td>
+                  <td class="px-4 py-3 text-xs font-semibold">{active ? `✓ ${ore?.traitName}` : 'Multiplier / Filler'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="ps-card-light p-6 space-y-3">
+          <h2 class="text-lg font-semibold text-black">Playstyle &amp; Who Should Skip</h2>
+          <p class="text-sm text-black/75 leading-relaxed"><strong class="text-black">Best For:</strong> {recipe.playstyle}</p>
+          <p class="text-sm text-black/75 leading-relaxed"><strong class="text-black">When to Walk Away:</strong> {recipe.skipIf}</p>
+          <p class="text-sm text-black/75 leading-relaxed">
+            Before committing {sim.totalOres} ores on the in-game anvil, redeem active codes on our <a href="/codes/" class="underline font-semibold" style="color:var(--ps-blue)">Working Codes page</a> for free Rerolls and Mastery Scrolls.
+          </p>
+        </div>
+
+        <div class="ps-card-light p-6 space-y-3">
+          <h2 class="text-lg font-semibold text-black">Forging Checklist ({recipe.gearClass})</h2>
+          <ul class="space-y-2 text-sm text-black/75 list-disc pl-5">
+            <li>Verify your total ore count stays inside the <strong>{recipe.gearClass}</strong> bracket ({sim.totalOres} ores) so the game does not roll a smaller weapon or armor piece.</li>
+            <li>Keep every primary trait ore at or above its minimum threshold (15% for Boss drops, 20% for Legendary/Mythical volcanic and frost ores).</li>
+            <li>Never pad leftover slots with Common Iron (1.1×) or Gold (1.5×) — a single low-tier ore drags down your {sim.multiplier}× weighted multiplier.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="text-xl font-semibold text-black">Recipe FAQ</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {faqs.map((f) => (
+            <div class="ps-card-light p-5 space-y-1.5">
+              <h3 class="font-semibold text-sm text-black">{f.q}</h3>
+              <p class="text-xs sm:text-sm text-black/70 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <h2 class="text-lg font-semibold text-black">More Meta Forging Builds</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {related.map((r) => (
+            <a href={`/recipes/${r.slug}/`} class="ps-card-light p-4 hover:border-[#0070D1] transition-colors">
+              <div class="font-mono text-[10px] font-bold uppercase" style="color:var(--ps-blue)">{r.tier}</div>
+              <div class="font-medium text-sm text-black mt-1">{r.name}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

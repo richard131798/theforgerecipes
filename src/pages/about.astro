@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { ORES, RECIPES } from '../data/forge';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About TheForgeRecipes & Formula Guide',
+  url: `${SITE.url}/about/`,
+  dateModified: '2026-12-17',
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'TheForgeRecipes Community Project',
+    url: SITE.url,
+    logo: `${SITE.url}/brand-icon-512.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+---
+
+<BaseLayout
+  title="About TheForgeRecipes & Anvil Math"
+  description="How TheForgeRecipes calculates weighted ore multipliers, gear class thresholds, and trait unlock percentages for The Forge on Roblox."
+  pageType="about"
+  jsonLd={aboutLd}
+>
+  <section class="bg-black text-white py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-4xl space-y-4">
+      <div class="font-mono text-xs uppercase tracking-[0.18em]" style="color:var(--ps-link-dark)">Community Reference · Dec 2026</div>
+      <h1 class="ps-display text-4xl sm:text-5xl text-white">About TheForgeRecipes</h1>
+      <p class="text-base text-white/75 font-light leading-relaxed">
+        TheForgeRecipes is an independent fan-built anvil simulator and recipe database covering {ORES.length} ores and {RECIPES.length} curated meta builds for The Forge on Roblox.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white text-black py-14 px-4 sm:px-8">
+    <div class="mx-auto max-w-4xl space-y-6 text-sm leading-relaxed text-black/75">
+      <h2 class="ps-display text-3xl text-black">How the Anvil Formula Works</h2>
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong class="text-black">Weighted Multiplier:</strong> Computed as the weighted average of every ore loaded onto the anvil: <code>Σ(ore.multiplier × count) / totalOres</code>.</li>
+        <li><strong class="text-black">Trait Thresholds:</strong> Legendary and Mythical ores unlock their weapon or armor trait once they represent ≥20% of the recipe (≥15% for Boss ores like Gargantuan, Yeti Heart, and Golem Heart).</li>
+        <li><strong class="text-black">Gear Class Scaling:</strong> Total ore count scales crafted gear from Daggers/Helmets (3–6 ores) up to Colossal Greatswords and Heavy Titan Plates (17–24 ores).</li>
+      </ul>
+      <p>
+        Spot a balance patch change or a newly dropped Roblox code? Email <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--ps-blue)">{SITE.email}</a> and we will update the anvil data.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
